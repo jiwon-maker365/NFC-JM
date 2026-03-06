@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jimin Ha - Digital Business Card</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        
+        :root {
+            --primary-color: #2A328B; 
+            --bg-color: #F8FAFC;
+            --accent-color: #2A328B;
+            --header-gradient: linear-gradient(135deg, #2A328B 0%, #1A205D 100%);
+            --card-radius: 28px;
+        }
+
+        /* ✨ 무직타이거 프라이빗 테마 ✨ */
+        .muzik-theme {
+            --primary-color: #557143; 
+            --bg-color: #FDF6E3;
+            --accent-color: #F38C2C; 
+            --header-gradient: linear-gradient(135deg, #557143 0%, #769463 100%);
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #d1d5db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.8s ease;
+        }
+
+        .card-container {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            border-radius: var(--card-radius);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .header-section {
+            height: 130px;
+            background: var(--header-gradient);
+            padding: 25px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+            transition: all 0.6s ease;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* 프라이빗 모드에서 회사 로고 숨기기 */
+        .muzik-theme .company-logo-area {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px);
+        }
+
+        /* 배경 이미지 (누워있는 타이거) */
+        .muzik-bg-image {
+            position: absolute;
+            bottom: -15px;
+            right: -10px;
+            width: 160px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .muzik-theme .muzik-bg-image {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .samsung-logo-shape {
+            background: white;
+            color: var(--primary-color);
+            border-radius: 50% / 100%;
+            padding: 4px 16px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .profile-container {
+            margin-top: -50px;
+            padding: 0 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+            z-index: 10;
+        }
+
+        .profile-circle {
+            width: 95px;
+            height: 95px;
+            background: white;
+            border: 5px solid white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            margin-bottom: 15px;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden; /* 이미지 넘침 방지 */
+        }
+
+        .profile-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .muzik-theme .profile-circle {
+            background-color: #A3D8F4; /* muzi1.png 배경색과 유사하게 */
+            border-color: #FDF6E3;
+            transform: rotate(-5deg) scale(1.1);
+        }
+
+        .muzik-theme .profile-circle span {
+            display: none; /* 이니셜 숨기기 */
+        }
+
+        .muzik-theme .profile-circle img {
+            display: block; /* 타이거 얼굴 보이기 */
+        }
+
+        .content {
+            padding: 5px 30px 40px 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 프라이빗 모드에서 소속 정보 숨기기 */
+        .muzik-theme .company-info {
+            display: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .muzik-theme .btn-primary {
+            background-color: var(--accent-color);
+            border-radius: 40px;
+        }
+
+        .info-box {
+            background-color: var(--bg-color);
+            border: 1px solid rgba(0,0,0,0.03);
+            border-radius: 20px;
+            padding: 16px;
+            transition: all 0.4s ease;
+        }
+
+        /* 언어 선택 버튼 (상단 플로팅) */
+        .lang-switch-container {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px;
+            border-radius: 25px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            font-size: 10px;
+            font-weight: 900;
+            padding: 6px 14px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #theme-toast {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translate(-50%, -100px);
+            background: white;
+            color: #333;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 900;
+            z-index: 1000;
+            opacity: 0;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        #theme-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        #txt-name {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body id="body-tag">
+
+    <!-- 테마 변경 알림 -->
+    <div id="theme-toast">🐯 무직타이거 모드 ON!</div>
+
+    <div class="card-container" id="card-main">
+        <!-- 배경 이미지 (누워있는 타이거) -->
+        <img src="muzimuzi.jpg" class="muzik-bg-image" alt="Muzik Tiger">
+        
+        <!-- 언어 선택 버튼 -->
+        <div class="lang-switch-container">
+            <button onclick="setLang('kr')" id="btn-kr" class="lang-btn active">KR</button>
+            <button onclick="setLang('en')" id="btn-en" class="lang-btn">EN</button>
+        </div>
+
+        <!-- 헤더 영역 -->
+        <div class="header-section">
+            <div class="text-right company-logo-area transition-all duration-500">
+                <div class="samsung-logo-shape">SAMSUNG</div>
+                <div class="text-white font-black text-[9px] tracking-[0.25em] mt-2 mr-1 opacity-90">BIOLOGICS</div>
+            </div>
+        </div>
+        
+        <!-- 프로필 정보 -->
+        <div class="profile-container">
+            <div class="profile-circle" id="profile-icon">
+                <span id="initials">JM</span>
+                <img src="muzi1.png" alt="Muzik Tiger Face" id="muzik-face">
+            </div>
+            <div class="mb-6 w-full">
+                <div class="flex items-end gap-2">
+                    <h1 class="text-3xl font-black text-gray-800 tracking-tight" id="txt-name" onclick="handleNameClick()">하지민</h1>
+                    <span id="tiger-emoji" class="text-2xl hidden mb-1">🐯</span>
+                </div>
+                <p class="text-lg text-gray-400 font-medium" id="txt-name-en">Jimin Ha</p>
+                
+                <!-- 소속 정보 (프라이빗 모드에서 숨겨짐) -->
+                <div class="company-info transition-all duration-500">
+                    <div class="mt-2 text-gray-600 font-bold text-sm" id="txt-dept-title">
+                        Plant 3 정제그룹 <span class="ml-1" id="txt-role" style="color: var(--primary-color)">| Pro</span>
+                    </div>
+                </div>
+
+                <div class="w-12 h-1.5 mt-4 rounded-full" style="background-color: var(--primary-color)"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 저장 버튼 -->
+            <button onclick="downloadVCard()" class="w-full btn-primary py-4 rounded-2xl font-black text-lg mb-8 flex items-center justify-center gap-3 shadow-lg shadow-black/5 active:scale-95">
+                <i data-lucide="user-plus" class="size-5"></i>
+                <span id="txt-btn-save">연락처 저장하기</span>
+            </button>
+
+            <!-- 주요 연락 수단 -->
+            <div class="grid grid-cols-3 gap-3 mb-8">
+                <a href="tel:01075208993" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-gray-50 active:bg-gray-50 transition-all shadow-sm">
+                    <i data-lucide="smartphone" class="mb-2 size-5" style="color: var(--primary-color)"></i>
+                    <span class="text-[10px] text-gray-400 uppercase font-black tracking-widest" id="txt-label-mobile">Mobile</span>
+                </a>
+                <a href="tel:0324553112" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-gray-50 active:bg-gray-50 transition-all shadow-sm">
+                    <i data-lucide="phone" class="mb-2 size-5" style="color: var(--primary-color)"></i>
+                    <span class="text-[10px] text-gray-400 uppercase font-black tracking-widest" id="txt-label-office">Office</span>
+                </a>
+                <a href="mailto:jiminy.ha@samsung.com" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-gray-50 active:bg-gray-50 transition-all shadow-sm">
+                    <i data-lucide="mail" class="mb-2 size-5" style="color: var(--primary-color)"></i>
+                    <span class="text-[10px] text-gray-400 uppercase font-black tracking-widest" id="txt-label-email">Email</span>
+                </a>
+            </div>
+
+            <!-- 하단 상세 정보 -->
+            <div class="space-y-3">
+                <a href="http://www.samsungbiologics.com" target="_blank" class="info-box flex items-center justify-between company-info">
+                    <div>
+                        <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">Official Website</p>
+                        <p class="text-sm font-bold text-gray-700">www.samsungbiologics.com</p>
+                    </div>
+                    <i data-lucide="external-link" class="text-gray-300 size-4"></i>
+                </a>
+
+                <div class="info-box">
+                    <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1" id="txt-label-location">Location</p>
+                    <p class="text-xs text-gray-600 leading-relaxed font-bold" id="txt-location-addr">
+                        인천광역시 연수구 송도바이오대로 300
+                    </p>
+                </div>
+            </div>
+
+            <!-- 슬로건 영역 -->
+            <div class="mt-12 text-center pt-8 border-t border-gray-100 relative">
+                <p class="text-[13px] font-black tracking-[0.2em] italic" style="color: var(--primary-color)" id="txt-slogan-1">Driven. For Life.</p>
+                <p class="text-[10px] text-gray-400 mt-2 font-bold" id="txt-slogan-2">Better Life with Samsung Biologics</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let currentLang = 'kr';
+        let clickCount = 0;
+        let isMuzikMode = false;
+        let clickTimer;
+
+        const translations = {
+            kr: {
+                name: "하지민", nameEn: "Jimin Ha", role: "| Pro", dept: "Plant 3 정제그룹",
+                save: "연락처 저장하기", mobile: "Mobile", office: "Office", email: "Email",
+                locLabel: "Location", locAddr: "인천광역시 연수구 송도바이오대로 300",
+                slogan1: "Driven. For Life.", slogan2: "Better Life with Samsung Biologics"
+            },
+            en: {
+                name: "Jimin Ha", nameEn: "", role: "| Engineer", dept: "Plant 3 Purification Group",
+                save: "Save Contact", mobile: "Mobile", office: "Office", email: "Email",
+                locLabel: "Location", locAddr: "300, Songdo bio-daero, Incheon, Korea",
+                slogan1: "Driven. For Life.", slogan2: "Better Life with Samsung Biologics"
+            }
+        };
+
+        function handleNameClick() {
+            clearTimeout(clickTimer);
+            clickCount++;
+            if (clickCount >= 5) {
+                toggleMuzikTheme();
+                clickCount = 0;
+            }
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
+        }
+
+        function toggleMuzikTheme() {
+            isMuzikMode = !isMuzikMode;
+            const card = document.getElementById('card-main');
+            const slogan1 = document.getElementById('txt-slogan-1');
+            const slogan2 = document.getElementById('txt-slogan-2');
+            const toast = document.getElementById('theme-toast');
+            const tigerEmoji = document.getElementById('tiger-emoji');
+
+            if (isMuzikMode) {
+                card.classList.add('muzik-theme');
+                slogan1.innerText = "Lazy. But Happy.";
+                slogan2.innerText = "Muzik Tiger x Jimin Ha";
+                tigerEmoji.classList.remove('hidden');
+                toast.innerHTML = "<span>🐯</span> 프라이빗 모드 ON!";
+                showToast();
+            } else {
+                card.classList.remove('muzik-theme');
+                slogan1.innerText = translations[currentLang].slogan1;
+                slogan2.innerText = translations[currentLang].slogan2;
+                tigerEmoji.classList.add('hidden');
+                toast.innerHTML = "<span>🏢</span> 비즈니스 모드 ON!";
+                showToast();
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('theme-toast');
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 2000);
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            document.getElementById('txt-name').innerText = t.name;
+            document.getElementById('txt-name-en').innerText = t.nameEn;
+            document.getElementById('txt-dept-title').innerHTML = `${t.dept} <span class="ml-1" style="color: var(--primary-color)">${t.role}</span>`;
+            document.getElementById('txt-btn-save').innerText = t.save;
+            document.getElementById('txt-label-mobile').innerText = t.mobile;
+            document.getElementById('txt-label-office').innerText = t.office;
+            document.getElementById('txt-label-email').innerText = t.email;
+            document.getElementById('txt-label-location').innerText = t.locLabel;
+            document.getElementById('txt-location-addr').innerText = t.locAddr;
+            
+            if (!isMuzikMode) {
+                document.getElementById('txt-slogan-1').innerText = t.slogan1;
+                document.getElementById('txt-slogan-2').innerText = t.slogan2;
+            }
+
+            document.getElementById('btn-kr').className = lang === 'kr' ? 'lang-btn active' : 'lang-btn';
+            document.getElementById('btn-en').className = lang === 'en' ? 'lang-btn active' : 'lang-btn';
+        }
+
+        function downloadVCard() {
+            const vcard = [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                "FN:하지민 (Jimin Ha)",
+                "ORG:삼성바이오로직스",
+                "TEL;TYPE=CELL,VOICE:+82-10-7520-8993",
+                "EMAIL;TYPE=INTERNET,PREF:jiminy.ha@samsung.com",
+                "END:VCARD"
+            ].join("\n");
+            const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "JiminHa.vcf";
+            link.click();
+        }
+    </script>
+</body>
+</html>
